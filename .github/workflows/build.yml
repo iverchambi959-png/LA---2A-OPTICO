@@ -1,0 +1,35 @@
+name: Build LA-2A VST3
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow and Generate 3D Assets
+        run: |
+          pip install pillow numpy
+          python tools/generate_la2a_assets.py
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3 Release
+        run: cmake --build build --config Release --target LA2A_Analog_VST3
+
+      - name: Upload VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LA2A-Analog-VST3-Windows
+          path: build/LA2A_Analog_artefacts/Release/VST3/*.vst3
