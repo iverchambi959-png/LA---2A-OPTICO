@@ -20,6 +20,8 @@ juce_add_plugin(LA2A_Analog
     PRODUCT_NAME "LA-2A Analog"
 )
 
+juce_generate_juce_header(LA2A_Analog)
+
 juce_add_binary_data(LA2A_Assets
     SOURCES
         Assets/chassis.png
